@@ -1,0 +1,9 @@
+# Private ESPN credentials / server token (copy from js/secrets.example.js)
+js/secrets.js
+# Packaged app
+build/
+*.wgt
+.buildResult/
+.sign/
+.project
+.tproject

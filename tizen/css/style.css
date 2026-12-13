@@ -1,0 +1,130 @@
+/* Nunito: a free rounded typeface, standing in for SF Rounded on the Apple TV. */
+@font-face { font-family: 'Rounded'; font-weight: 700; src: url('../fonts/nunito-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rounded'; font-weight: 800; src: url('../fonts/nunito-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rounded'; font-weight: 900; src: url('../fonts/nunito-latin-900-normal.woff2') format('woff2'); }
+
+html, body {
+  margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden;
+  /* Transparent so the live TV picture behind the app shows through. */
+  background: transparent;
+  font-family: 'Rounded', 'SamsungOne', sans-serif;
+  color: #fff;
+}
+body.no-tv { background: #2a3140 linear-gradient(135deg, #2f5d3a, #1d3a26 60%, #173020); }
+
+/* ---------- The floating widget ---------- */
+#widget {
+  position: absolute; overflow: hidden;
+  background: rgb(11, 13, 18);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.stage { position: absolute; left: 0; top: 0; width: 960px; height: 240px; transform-origin: 0 0; }
+.layer { position: absolute; left: 0; top: 0; width: 960px; height: 240px; overflow: hidden; }
+.alert:empty { display: none; }
+
+[data-fit] { white-space: nowrap; overflow: hidden; min-width: 0; }
+
+/* Quiet idle (no matchups yet) */
+.quiet { display: flex; align-items: center; justify-content: center; height: 240px; padding: 0 30px; box-sizing: border-box; }
+.quiet-ball { font-size: 56px; opacity: 0.3; margin-right: 18px; }
+.quiet-text { font-size: 28px; font-weight: 700; color: rgba(255, 255, 255, 0.3); max-width: 760px; }
+
+/* Idle: one column per matchup */
+.columns { display: flex; width: 960px; height: 240px; }
+.divider { width: 1px; background: rgba(255, 255, 255, 0.08); }
+.column { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; }
+.team-row { display: flex; align-items: center; height: 62px; }
+.team-bar { width: 8px; align-self: stretch; border-radius: 4px; flex: none; }
+.team-label { font-size: 28px; font-weight: 900; padding-left: 10px; flex: 1 1 auto; }
+.team-score { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; flex: none; margin-left: 6px; }
+.col-mid { display: flex; align-items: center; height: 34px; }
+.pct { width: 40px; font-size: 16px; font-weight: 800; opacity: 0.85; text-align: center; flex: none; font-variant-numeric: tabular-nums; }
+.prob-bar { flex: 1; height: 10px; border-radius: 5px; overflow: hidden; background: rgba(255, 255, 255, 0.12); margin: 0 6px; }
+.prob-a { height: 10px; }
+.win-badge {
+  margin: 0 auto; height: 26px; display: flex; align-items: center; padding: 0 14px; border-radius: 13px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35); max-width: 100%; box-sizing: border-box;
+}
+.check { font-size: 16px; font-weight: 900; margin-right: 6px; }
+.win-badge-text { font-size: 17px; font-weight: 900; }
+.bye { font-size: 22px; font-weight: 800; opacity: 0.5; height: 96px; line-height: 96px; text-align: center; }
+
+/* ---------- Alert card ---------- */
+.card { position: absolute; left: 0; top: 0; width: 960px; height: 240px; background: rgb(11, 13, 18); overflow: hidden; }
+.card-content { position: absolute; left: 0; top: 0; width: 960px; height: 240px; }
+
+/* Stage 1: burst */
+.burst { position: absolute; left: 0; top: 0; width: 960px; height: 240px; overflow: hidden; }
+.glow { position: absolute; left: 0; top: 0; width: 960px; height: 240px; }
+.glow-score { background: radial-gradient(ellipse 45% 45% at 32% 50%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0)); }
+.glow-lead { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0)); }
+.vignette { position: absolute; left: 0; top: 0; width: 960px; height: 240px;
+  background: radial-gradient(ellipse 75% 75% at 50% 50%, rgba(0, 0, 0, 0) 53%, rgba(0, 0, 0, 0.22)); }
+.burst-inner { position: absolute; left: 120px; right: 172px; top: 0; height: 240px; display: flex; align-items: center; }
+.burst-left { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.burst-left.has-play { transform: translateY(-13.5px); }
+.burst-delta { font-weight: 900; line-height: 1; max-width: 100%; font-variant-numeric: tabular-nums;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); letter-spacing: -2px; }
+.burst-left.has-play .burst-delta { margin-bottom: 4px; }
+.burst-play { font-weight: 800; letter-spacing: 2.6px; padding: 7px 16px; border-radius: 30px;
+  background: rgba(0, 0, 0, 0.36); max-width: 100%; box-sizing: border-box; }
+.burst-right { width: 160px; flex: none; margin-left: 16px; display: flex; flex-direction: column; align-items: center; }
+.burst-name { font-weight: 900; margin-top: 6px; max-width: 160px; text-align: center; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.headshot { border-radius: 50%; background: rgba(0, 0, 0, 0.22); overflow: hidden; position: relative;
+  box-shadow: 0 0 0 6px #fff, 0 4px 12px rgba(0, 0, 0, 0.3); display: flex; align-items: center; justify-content: center; }
+.headshot img { width: 100%; height: 100%; object-fit: cover; }
+.lead-stack { position: absolute; left: 30px; right: 30px; top: 0; height: 240px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lead-pill { font-size: 46px; font-weight: 900; padding: 6px 24px; border-radius: 40px; max-width: 100%; box-sizing: border-box;
+  background: rgba(150, 62, 0, 0.42); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35); margin-bottom: 4px; }
+.lead-headline { font-size: 104px; font-weight: 900; line-height: 1.05; max-width: 100%;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); }
+
+/* Stage 2: details */
+.details { position: absolute; left: 0; top: 0; width: 960px; height: 240px; display: flex; }
+.details-scores { width: 380px; height: 240px; display: flex; flex-direction: column; flex: none; }
+.score-row { flex: 1; display: flex; align-items: center; }
+.score-bar { width: 14px; align-self: stretch; flex: none; }
+.score-label { font-size: 44px; font-weight: 900; padding-left: 18px; flex: 1 1 auto; }
+.score-points { font-size: 68px; font-weight: 900; padding-right: 20px; margin-left: 8px; flex: none; font-variant-numeric: tabular-nums; }
+.details-info { position: relative; flex: 1; min-width: 0; padding: 0 28px 0 32px; display: flex; flex-direction: column; justify-content: center; }
+.gold-line { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; }
+.d-team { font-size: 22px; font-weight: 800; letter-spacing: 1.8px; margin-bottom: 2px; }
+.d-player { font-size: 54px; font-weight: 900; line-height: 1.1; }
+.d-change { font-size: 46px; line-height: 1.15; }
+.d-delta { font-weight: 900; font-variant-numeric: tabular-nums; margin-right: 12px; }
+.d-total { font-size: 0.65em; font-weight: 800; opacity: 0.75; font-variant-numeric: tabular-nums; }
+.d-leads { font-size: 54px; font-weight: 900; color: rgb(255, 179, 71); line-height: 1.1; }
+.d-opp { font-size: 32px; font-weight: 800; opacity: 0.9; height: 46px; line-height: 46px; }
+.d-win { display: flex; align-items: center; height: 30px; margin-top: 8px; white-space: nowrap; }
+.d-win-label { font-size: 20px; font-weight: 800; opacity: 0.75; margin-right: 12px; }
+.d-win-pct { font-size: 30px; font-weight: 900; margin-right: 12px; font-variant-numeric: tabular-nums; min-width: 62px; }
+.d-win-delta { font-size: 22px; font-weight: 800; margin-right: 12px; font-variant-numeric: tabular-nums; }
+.d-win-track { flex: 1; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.d-win-fill { height: 14px; border-radius: 7px; width: 14px; }
+
+/* ---------- Settings menu ---------- */
+#menu { display: none; position: absolute; left: 60px; top: 60px; bottom: 60px; width: 760px; }
+.menu-panel { height: 100%; display: flex; flex-direction: column; background: rgba(16, 19, 26, 0.94);
+  border-radius: 28px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.menu-title { font-size: 40px; font-weight: 900; padding: 34px 40px 14px; }
+.menu-list { flex: 1; overflow: hidden; padding: 0 24px 40px; position: relative; }
+.menu-status { font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, 0.75); padding: 6px 16px 10px; }
+.menu-sub { font-size: 20px; color: rgba(255, 255, 255, 0.5); margin-top: 4px; }
+.menu-error { font-size: 20px; color: rgb(255, 120, 120); margin-top: 6px; }
+.menu-header { font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45); padding: 26px 16px 8px; }
+.menu-note { font-size: 19px; font-weight: 700; color: rgba(255, 255, 255, 0.45); padding: 8px 16px 4px; line-height: 1.35; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; min-height: 64px;
+  padding: 0 20px; border-radius: 16px; font-size: 26px; font-weight: 800; }
+.menu-item.focused { background: #fff; color: rgb(16, 19, 26); transform: scale(1.02); }
+.menu-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-detail { opacity: 0.5; }
+.menu-value { margin-left: 20px; opacity: 0.7; white-space: nowrap; }
+.menu-value.on { color: rgb(60, 200, 90); opacity: 1; }
+.menu-item.focused .menu-value { opacity: 0.8; }
+.menu-value.placeholder { opacity: 0.4; }
+.menu-input { font: inherit; font-size: 24px; width: 260px; padding: 6px 12px; border-radius: 10px; border: 2px solid rgb(40, 110, 230); }
+
+#toast { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); padding: 16px 34px; border-radius: 40px;
+  background: rgba(16, 19, 26, 0.88); font-size: 26px; font-weight: 800; opacity: 0; transition: opacity 0.3s; white-space: nowrap; }
