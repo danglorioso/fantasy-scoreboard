@@ -53,6 +53,9 @@ final class ScoreTracker: ObservableObject {
     /// Each player's points as of their last alert (key "teamId-playerId"). Changes are measured
     /// from here, so small gains below the threshold add up until together they reach it.
     private var alertedPoints: [String: AlertBaseline] = [:]
+    /// Each matchup's last real favorite (matchup id → team id). A 50/50 poll leaves it alone, so
+    /// a flip that passes through even odds (A → 50/50 → B) still counts as a lead change.
+    private var lastFavorites: [Int: Int] = [:]
     private var pollTask: Task<Void, Never>?
     private var alertTask: Task<Void, Never>?
 
@@ -147,6 +150,7 @@ final class ScoreTracker: ObservableObject {
         displaySnapshot = nil
         recent.removeAll()
         alertedPoints.removeAll()
+        lastFavorites.removeAll()
         currentEvent = nil
         lastUpdated = nil
         errorMessage = nil
@@ -173,7 +177,10 @@ final class ScoreTracker: ObservableObject {
             let new = try await source.fetchSnapshot()
             if let old = snapshot, old.week == new.week {
                 enqueue(Self.diff(old: old, new: new, filter: filterFor(new),
-                                  threshold: minimumPointChange, baseline: &alertedPoints))
+                                  threshold: minimumPointChange, baseline: &alertedPoints,
+                                  favorites: &lastFavorites))
+            } else {
+                lastFavorites.removeAll()       // new week (or first poll): start fresh
             }
             snapshot = new
             history.append((Date(), new))
@@ -227,7 +234,8 @@ final class ScoreTracker: ObservableObject {
     /// `baseline` holds each player's points (and stats) as of their last alert; a player alerts
     /// once their points have moved by at least `threshold` from it, and the baseline then moves up.
     static func diff(old: LeagueSnapshot, new: LeagueSnapshot, filter: AlertFilter = AlertFilter(),
-                     threshold rawThreshold: Double, baseline: inout [String: AlertBaseline]) -> [ScoreEvent] {
+                     threshold rawThreshold: Double, baseline: inout [String: AlertBaseline],
+                     favorites: inout [Int: Int]) -> [ScoreEvent] {
         var oldById: [Int: MatchupScore] = [:]
         for m in old.matchups { oldById[m.id] = m }
         let threshold = max(rawThreshold, 0.01)
@@ -283,8 +291,13 @@ final class ScoreTracker: ObservableObject {
 
             // Lead change = the favorite flips: ESPN's win probability crosses 50%.
             // (A team passing the other on live points alone doesn't count.)
+            // Compared with the last real favorite, not just the last poll, so A → 50/50 → B
+            // counts; A → 50/50 → A and a first lean away from 50/50 don't.
+            let was = favorites[m.id] ?? Self.favorite(om)
+            let now = Self.favorite(m)
+            if let now { favorites[m.id] = now }
             if Config.alertOnLeadChange,
-               let was = Self.favorite(om), let now = Self.favorite(m), was != now,
+               let was, let now, was != now,
                let leader = m.team(now),
                m.teams.contains(where: { filter.allowsTeam($0.id) }),
                filter.proTeamIds == nil || matchupHadAlert {
