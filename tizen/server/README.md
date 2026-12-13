@@ -2,9 +2,10 @@
 
 A small server that holds your ESPN cookies and passes the TV app's requests on to ESPN. Use it if the Samsung TV won't send the cookies itself, or if you'd rather not have the cookies on every TV. The TV only knows your server's address and a token.
 
-There are two versions that do the same thing: relay only your league, and only for requests carrying your token.
+There are three versions that do the same thing: relay only your league, and only for requests carrying your token.
 
 - `worker.js`: a **Cloudflare Worker**. No hardware; free plan is plenty.
+- `vercel/`: a **Vercel Function**. No hardware; free Hobby plan is plenty.
 - `server.js`: plain Node 18+, for a server or Raspberry Pi you run yourself.
 
 ## Option A: Cloudflare Worker (no hardware)
@@ -33,6 +34,25 @@ npx wrangler login                   # opens the browser to sign in to Cloudflar
 5. Test it (see "Check it works" below, using the Worker's address), then set `apiBase` and `apiToken` in `tizen/js/secrets.js`.
 
 To update the cookies later: `npx wrangler secret put ESPN_S2` (and `ESPN_SWID`). It takes effect right away; the TVs don't need rebuilding.
+
+## Option A2: Vercel (no hardware)
+
+The `vercel/` folder is the same relay as a Vercel Function. You need Node on your Mac.
+
+```sh
+cd tizen/server/vercel
+npx vercel link                      # sign in, then create a new project (e.g. fantasy-relay)
+openssl rand -hex 24                 # copy this; it's your token
+npx vercel env add TOKEN production
+npx vercel env add ESPN_LEAGUE_ID production
+npx vercel env add ESPN_S2 production
+npx vercel env add ESPN_SWID production    # include the curly braces
+npx vercel --prod
+```
+
+The last command prints the address, like `https://fantasy-relay.vercel.app`. To use your own domain, add it under the project's **Settings → Domains** in the Vercel dashboard. Test it (see "Check it works" below), then set `apiBase` and `apiToken` in `tizen/js/secrets.js`.
+
+To update the cookies later, change `ESPN_S2`/`ESPN_SWID` under **Settings → Environment Variables** and redeploy (`npx vercel --prod`). The TVs don't need rebuilding.
 
 ## Option B: run server.js yourself
 
