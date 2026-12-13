@@ -180,7 +180,10 @@ final class ScoreTracker: ObservableObject {
                                   threshold: minimumPointChange, baseline: &alertedPoints,
                                   favorites: &lastFavorites))
             } else {
-                lastFavorites.removeAll()       // new week (or first poll): start fresh
+                // New week (or first poll): start fresh. Without this, the next poll measures
+                // every player against last week's points and fires a big negative alert for each.
+                alertedPoints.removeAll()
+                lastFavorites.removeAll()
             }
             snapshot = new
             history.append((Date(), new))
