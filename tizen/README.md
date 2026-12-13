@@ -13,7 +13,7 @@ cp tizen/js/secrets.example.js tizen/js/secrets.js
 ```
 
 - **Straight to ESPN:** paste `leagueID`, `espnS2` and `SWID` (same values as `Secrets.swift`). This is simplest, but Samsung's web engine may refuse to send cookies. If the app's settings show *"ESPN rejected the cookies (HTTP 401)"* while the same cookies work in `curl`, use the server instead.
-- **Through your own server:** run `tizen/server` on your domain or a Raspberry Pi (see [server/README.md](server/README.md)), then set `leagueID`, `apiBase` and `apiToken`. The cookies stay on the server.
+- **Through your own relay:** deploy `tizen/server` as a free Cloudflare Worker (no hardware), or run it on a server or Raspberry Pi (see [server/README.md](server/README.md)). Then set `leagueID`, `apiBase` and `apiToken`. The cookies stay on the relay.
 
 With no `secrets.js`, the app runs in Demo mode.
 

@@ -1,0 +1,10 @@
+# Cloudflare Worker settings for the relay. Deploy with:  npx wrangler deploy
+name = "fantasy-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ESPN_LEAGUE_ID = "YOUR_LEAGUE_ID"   # your league ID (not secret)
+
+# To serve it on your own domain (a zone in your Cloudflare account), uncomment and edit:
+# routes = [{ pattern = "fantasy.yourdomain.com", custom_domain = true }]
