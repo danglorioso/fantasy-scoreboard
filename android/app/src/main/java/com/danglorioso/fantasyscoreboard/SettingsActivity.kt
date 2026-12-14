@@ -86,15 +86,33 @@ class SettingsActivity : Activity() {
         }
     }
 
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private var watched: ScoreTracker? = null
+    /** Follows the background service's tracker (it starts a moment after this screen). */
+    private val watch = object : Runnable {
+        override fun run() {
+            val t = OverlayService.tracker
+            if (t !== watched) {
+                watched?.removeListener(listener)
+                t?.onChange(listener)
+                watched = t
+                if (!editing) refreshStatus()
+            }
+            ui.postDelayed(this, 1000)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         syncService()
-        OverlayService.tracker?.onChange(listener)
         render()
+        ui.post(watch)
     }
 
     override fun onPause() {
-        OverlayService.tracker?.removeListener(listener)
+        ui.removeCallbacks(watch)
+        watched?.removeListener(listener)
+        watched = null
         super.onPause()
     }
 
@@ -123,7 +141,7 @@ class SettingsActivity : Activity() {
                     add(Item.Action("Open permission settings") { openOverlaySettings() })
                 }
                 add(Item.Header("Scoreboard"))
-                add(Item.Toggle("Show scoreboard", prefs.widgetOn) { prefs.widgetOn = it; syncService(); OverlayService.tracker?.onChange(listener) })
+                add(Item.Toggle("Show scoreboard", prefs.widgetOn) { prefs.widgetOn = it; syncService() })
                 add(Item.Choice("Position", listOf("top-right", "top-left", "bottom-right", "bottom-left"), prefs.position,
                     { mapOf("top-right" to "Top right", "top-left" to "Top left", "bottom-right" to "Bottom right", "bottom-left" to "Bottom left")[it] ?: it }) {
                     prefs.position = it; updateService() })

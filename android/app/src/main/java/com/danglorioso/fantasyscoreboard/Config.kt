@@ -77,7 +77,7 @@ class Prefs(context: Context) {
         set(v) = sp.edit().putString("size", v).apply()
 
     var minimumPointChange: Double
-        get() = sp.getFloat("minimumPointChange", Config.minimumPointChange.toFloat()).toDouble()
+        get() = roundTo(sp.getFloat("minimumPointChange", Config.minimumPointChange.toFloat()).toDouble(), 2)
         set(v) = sp.edit().putFloat("minimumPointChange", v.toFloat()).apply()
     var soundVolume: Float
         get() = sp.getFloat("soundVolume", Config.defaultSoundVolume)
