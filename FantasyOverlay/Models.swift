@@ -68,6 +68,8 @@ struct MatchupScore: Identifiable, Hashable {
     var away: TeamScore?
     /// Our estimate of the home team's chance to win (0...1). nil if unknown.
     var homeWinProbability: Double? = nil
+    /// Display-only: two teams on bye shown together in one column (not a real matchup).
+    var isByePair: Bool = false
 
     var teams: [TeamScore] { [home] + (away.map { [$0] } ?? []) }
 
