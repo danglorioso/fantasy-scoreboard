@@ -33,14 +33,34 @@ struct ScoreboardView: View {
 
     /// The matchups shown on one idle page.
     static func page(of matchups: [MatchupScore], _ index: Int) -> [MatchupScore] {
+        let cols = columns(matchups)
         let per = max(1, Config.idleColumns)
-        let pages = max(1, Int((Double(matchups.count) / Double(per)).rounded(.up)))
+        let pages = pageCount(matchups)
         let start = (((index % pages) + pages) % pages) * per
-        return Array(matchups[start..<min(start + per, matchups.count)])
+        return Array(cols[start..<min(start + per, cols.count)])
     }
 
     static func pageCount(_ matchups: [MatchupScore]) -> Int {
-        max(1, Int((Double(matchups.count) / Double(max(1, Config.idleColumns))).rounded(.up)))
+        max(1, Int((Double(columns(matchups).count) / Double(max(1, Config.idleColumns))).rounded(.up)))
+    }
+
+    /// Real matchups first, then teams on bye paired up two to a column, so byes don't
+    /// take a whole column each and push a real matchup onto the next page.
+    static func columns(_ matchups: [MatchupScore]) -> [MatchupScore] {
+        let games = matchups.filter { $0.away != nil }
+        let byes = matchups.filter { $0.away == nil }
+        var cols = games
+        var i = 0
+        while i < byes.count {
+            if i + 1 < byes.count {
+                cols.append(MatchupScore(id: -1_000_000 - byes[i].id, home: byes[i].home,
+                                         away: byes[i + 1].home, isByePair: true))
+            } else {
+                cols.append(byes[i])   // odd one out keeps its own BYE column
+            }
+            i += 2
+        }
+        return cols
     }
 
     /// Slides in, overshoots slightly, settles.
@@ -150,12 +170,18 @@ struct MatchupColumns: View {
     private var k: CGFloat { ScoreboardView.k }
 
     var body: some View {
-        HStack(spacing: 0) {
+        // Always lay out a full page of slots so each column is the same width (1/4 of the
+        // overlay with 4 columns), even on a last page with fewer matchups.
+        let slots = max(Config.idleColumns, matchups.count)
+        return HStack(spacing: 0) {
             ForEach(Array(matchups.enumerated()), id: \.element.id) { i, m in
                 column(m)
                 if i < matchups.count - 1 {
                     Rectangle().fill(Color.white.opacity(0.08)).frame(width: 1)
                 }
+            }
+            ForEach(0..<(slots - matchups.count), id: \.self) { _ in
+                Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .frame(width: ScoreboardView.size.width, height: ScoreboardView.size.height)
@@ -182,7 +208,19 @@ struct MatchupColumns: View {
             guard o != nil, let favorite else { return true }
             return favorite == t.id
         }
-        return VStack(spacing: 0) {
+        if m.isByePair, let b = m.away {
+            return AnyView(VStack(spacing: 0) {
+                row(a, leading: true)
+                Text("BYE")
+                    .font(.system(size: 20 * k, weight: .black, design: .rounded))
+                    .opacity(0.5)
+                    .frame(height: 34 * k)
+                row(b, leading: true)
+            }
+            .padding(.horizontal, 16 * k)
+            .frame(maxWidth: .infinity, maxHeight: .infinity))
+        }
+        return AnyView(VStack(spacing: 0) {
             row(a, leading: isLeading(a, over: m.away), decided: winner != nil)
             if let b = m.away, let winner {
                 winBadge(winner)
@@ -217,7 +255,7 @@ struct MatchupColumns: View {
             }
         }
         .padding(.horizontal, 16 * k)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity))
     }
 
     private func winBadge(_ t: TeamScore) -> some View {
